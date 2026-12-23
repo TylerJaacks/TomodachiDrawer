@@ -1,0 +1,9 @@
+App(
+    appid="tomodachi_drawer",
+    name="Tomodachi Drawer",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="tomodachi_drawer_app",
+    requires=["gui", "storage", "dialogs"],
+    stack_size=4 * 1024,
+    fap_category="Games",
+)

@@ -1,9 +1,18 @@
 # Tomodachi Drawer for Flipper Zero
 
-This external Flipper Zero application plays TDLD controller macros using a
-Pokken Tournament Pro Pad-compatible USB HID identity.
+Draws a TomodachiDrawer image on a Nintendo Switch using a Flipper Zero instead
+of an RP2040 or ESP32-S3 board. The Flipper plugs into the Switch and acts as a
+wired controller.
 
-## Build
+## What you need
+
+- A Flipper Zero with a microSD card
+- A USB-C cable (and a USB-C adapter if the Switch is not in its dock)
+- The TomodachiDrawer desktop app
+
+## 1. Install the app
+
+Build it with [uFBT](https://github.com/flipperdevices/flipperzero-ufbt):
 
 ```sh
 python3 -m pip install --upgrade ufbt
@@ -11,31 +20,42 @@ cd TomodachiDrawer.Firmware.Flipper
 ufbt
 ```
 
-`ufbt` builds against the SDK it has downloaded, and the Flipper refuses an app
-built for a different firmware API. If the app does not start, run `ufbt update`
-(or update the Flipper firmware) so both match, then build again.
+Copy `dist/tomodachi_drawer.fap` to `/ext/apps/Games/` on the Flipper with
+qFlipper. Or, with the Flipper connected to the PC, run `ufbt launch` to build,
+install and start it in one step.
 
-Install the generated FAP from `dist/` with qFlipper or copy it to
-`/ext/apps/Games/`. With the Flipper connected to the PC, `ufbt launch` builds,
-installs and starts it in one step.
+If the Flipper says the app is outdated or the API does not match, run
+`ufbt update` and update the Flipper firmware so both are the same version, then
+build again.
 
-## Transfer a drawing
+## 2. Copy a drawing to the Flipper
 
-1. Export a `.tdld` file from TomodachiDrawer with **File -> Export to .tdld**.
-2. Copy the file to `/ext/apps_data/tomodachi_drawer/` on the Flipper SD card.
-3. On the Switch, open the drawing canvas exactly as you would for the other
-   TomodachiDrawer boards.
-4. Launch **Tomodachi Drawer** from the Games menu and select the TDLD file.
-5. Connect the Flipper Zero to the Switch dock (or to the console with a USB-C
-   adapter). Playback starts about three seconds after the Switch detects it.
-6. Press **Back** to stop. When the drawing is finished the app shows **Done!**
-   and keeps the controller connected until you press **Back**.
+1. Open your image in the TomodachiDrawer desktop app and set it up as usual.
+2. Choose **File -> Export to .tdld...** and save the file.
+3. Copy the `.tdld` file to `/ext/apps_data/tomodachi_drawer/` on the Flipper SD
+   card with qFlipper. Create the folder if it does not exist.
 
-While the app is open the Flipper is a controller only, so qFlipper and the CLI
-cannot reach it. The normal USB mode comes back when the app exits.
+## 3. Draw it
 
-## Layout
+1. On the Switch, enable **Wired Pro Controller Communication** in the system
+   settings.
+2. Open Palette House in "pro" mode, zoom out, put the cursor in the top left of
+   where the drawing should go, and set the top colour to black.
+3. On the Flipper, open **Apps -> Games -> Tomodachi Drawer** and select your
+   `.tdld` file.
+4. Plug the Flipper into the Switch. Drawing starts about three seconds after
+   the Switch detects it.
+5. Wait for the progress bar to finish. The Flipper shows **Done!** when the
+   drawing is complete.
 
-- `tomodachi_drawer.c` - the app, its screen and the USB gamepad.
-- `tdld_player.c` - the TDLD interpreter. It has no Flipper dependencies and
-  must behave like `TomodachiDrawer.Firmware/TomodachiDrawer.Firmware.c`.
+Press **Back** at any time to stop. To draw again, open the app and select the
+file again.
+
+## Good to know
+
+- While the app is open the Flipper is only a controller, so qFlipper cannot
+  reach it. Close the app to get the normal USB connection back.
+- **USB connection lost** means the Switch stopped talking to the Flipper.
+  Check the cable and start again.
+- **TDLD file is corrupt** or **Not a version 3 TDLD file** means the file was
+  not exported by a current TomodachiDrawer. Export it again.
